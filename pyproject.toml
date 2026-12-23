@@ -22,7 +22,12 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["ipython>=9.19", "ipdb>=0.13", "mixer>=7.2", "pre-commit>=4.6"]
+dev = [
+  "ipython>=9.19",
+  "ipdb>=0.13",
+  "model-bakery>=1.25",
+  "pre-commit>=4.6",
+]
 
 # Reference: https://docs.astral.sh/ruff/configuration/
 [tool.ruff]

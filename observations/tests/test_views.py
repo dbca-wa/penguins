@@ -6,6 +6,7 @@ from django.core.files.base import ContentFile
 from django.test import TestCase, override_settings
 from django.test.client import Client
 from django.urls import reverse
+from model_bakery import baker
 
 from observations.models import Camera, PenguinObservation, Video
 
@@ -91,12 +92,14 @@ class VideoListViewTest(TestCase):
 
     def setUp(self):
         self.user = User.objects.create_user(username="testuser", email="user@email.com", password="test")
-        self.camera = Camera.objects.create(
+        self.camera = baker.make(
+            Camera,
             name="Test Camera",
             camera_key="test-key",
             location=Point(115.695, -32.305, srid=4326),
         )
-        self.video = Video.objects.create(
+        self.video = baker.make(
+            Video,
             date=date(2024, 1, 15),
             camera=self.camera,
             uploaded_file=ContentFile(b"video", name="test.mp4"),
@@ -142,12 +145,14 @@ class VideoDetailViewTest(TestCase):
 
     def setUp(self):
         self.user = User.objects.create_user(username="testuser", email="user@email.com", password="test")
-        self.camera = Camera.objects.create(
+        self.camera = baker.make(
+            Camera,
             name="Test Camera",
             camera_key="test-key",
             location=Point(115.695, -32.305, srid=4326),
         )
-        self.video = Video.objects.create(
+        self.video = baker.make(
+            Video,
             date=date(2024, 1, 15),
             camera=self.camera,
             uploaded_file=ContentFile(b"video", name="test.mp4"),
@@ -173,19 +178,22 @@ class VideoObservationsViewTest(TestCase):
 
     def setUp(self):
         self.user = User.objects.create_user(username="testuser", email="user@email.com", password="test")
-        self.camera = Camera.objects.create(
+        self.camera = baker.make(
+            Camera,
             name="Test Camera",
             camera_key="test-key",
             location=Point(115.695, -32.305, srid=4326),
         )
-        self.video = Video.objects.create(
+        self.video = baker.make(
+            Video,
             date=date(2024, 1, 15),
             camera=self.camera,
             uploaded_file=ContentFile(b"video", name="test.mp4"),
             start_time=time(8, 0),
             end_time=time(9, 0),
         )
-        PenguinObservation.objects.create(
+        baker.make(
+            PenguinObservation,
             video=self.video,
             observer=self.user,
             position=100.0,
@@ -213,12 +221,14 @@ class PenguinObservationCreateViewTest(TestCase):
         self.observer = User.objects.create_user(username="observer", email="observer@email.com", password="test")
         self.observer.groups.add(observers_group)
         self.regular_user = User.objects.create_user(username="regular", email="regular@email.com", password="test")
-        self.camera = Camera.objects.create(
+        self.camera = baker.make(
+            Camera,
             name="Test Camera",
             camera_key="test-key",
             location=Point(115.695, -32.305, srid=4326),
         )
-        self.video = Video.objects.create(
+        self.video = baker.make(
+            Video,
             date=date(2024, 1, 15),
             camera=self.camera,
             uploaded_file=ContentFile(b"video", name="test.mp4"),
@@ -261,12 +271,14 @@ class VideoCompleteViewTest(TestCase):
         self.observer = User.objects.create_user(username="observer", email="observer@email.com", password="test")
         self.observer.groups.add(observers_group)
         self.regular_user = User.objects.create_user(username="regular", email="regular@email.com", password="test")
-        self.camera = Camera.objects.create(
+        self.camera = baker.make(
+            Camera,
             name="Test Camera",
             camera_key="test-key",
             location=Point(115.695, -32.305, srid=4326),
         )
-        self.video = Video.objects.create(
+        self.video = baker.make(
+            Video,
             date=date(2024, 1, 15),
             camera=self.camera,
             uploaded_file=ContentFile(b"video", name="test.mp4"),
