@@ -5,6 +5,7 @@ from django.contrib.gis.geos import Point
 from django.core.files.base import ContentFile
 from django.test import TestCase, override_settings
 from django.utils import timezone
+from model_bakery import baker
 
 from observations.models import Camera, PenguinObservation, Video
 
@@ -17,7 +18,8 @@ from observations.models import Camera, PenguinObservation, Video
 )
 class CameraModelTest(TestCase):
     def setUp(self):
-        self.camera = Camera.objects.create(
+        self.camera = baker.make(
+            Camera,
             name="Test Camera",
             camera_key="test-key",
             location=Point(115.695, -32.305, srid=4326),
@@ -35,14 +37,16 @@ class CameraModelTest(TestCase):
         self.assertIsNone(self.camera.get_newest_video())
 
     def test_get_newest_video_returns_newest(self):
-        Video.objects.create(
+        baker.make(
+            Video,
             date=date(2024, 1, 1),
             camera=self.camera,
             uploaded_file=ContentFile(b"older", name="older.mp4"),
             start_time=time(8, 0),
             end_time=time(9, 0),
         )
-        newer = Video.objects.create(
+        newer = baker.make(
+            Video,
             date=date(2024, 1, 2),
             camera=self.camera,
             uploaded_file=ContentFile(b"newer", name="newer.mp4"),
@@ -60,12 +64,14 @@ class CameraModelTest(TestCase):
 )
 class VideoModelTest(TestCase):
     def setUp(self):
-        self.camera = Camera.objects.create(
+        self.camera = baker.make(
+            Camera,
             name="Test Camera",
             camera_key="test-key",
             location=Point(115.695, -32.305, srid=4326),
         )
-        self.video = Video.objects.create(
+        self.video = baker.make(
+            Video,
             date=date(2024, 1, 15),
             camera=self.camera,
             uploaded_file=ContentFile(b"video", name="videos/test_video.mp4"),
@@ -120,12 +126,14 @@ class VideoModelTest(TestCase):
 )
 class PenguinObservationModelTest(TestCase):
     def setUp(self):
-        self.camera = Camera.objects.create(
+        self.camera = baker.make(
+            Camera,
             name="Test Camera",
             camera_key="test-key",
             location=Point(115.695, -32.305, srid=4326),
         )
-        self.video = Video.objects.create(
+        self.video = baker.make(
+            Video,
             date=date(2024, 1, 15),
             camera=self.camera,
             uploaded_file=ContentFile(b"video", name="test.mp4"),
@@ -133,7 +141,8 @@ class PenguinObservationModelTest(TestCase):
             end_time=time(9, 0),
         )
         self.observer = User.objects.create_user(username="observer", password="test")
-        self.observation = PenguinObservation.objects.create(
+        self.observation = baker.make(
+            PenguinObservation,
             video=self.video,
             observer=self.observer,
             position=300.0,
